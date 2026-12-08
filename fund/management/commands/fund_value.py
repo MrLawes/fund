@@ -38,7 +38,7 @@ class Command(BaseCommand):
 
             # 首页: https://fund.10jqka.com.cn/
 
-            for fund in Fund.objects.all().order_by('name'):
+            for fund in Fund.objects.all().order_by('-id'):
 
                 url = f"https://fund.10jqka.com.cn/data/client/myfund/{fund.code}"
                 r = requests.get(url=url, headers=headers, timeout=40)
@@ -50,7 +50,7 @@ class Command(BaseCommand):
 
                 # 最新估值
                 if is_get_today_data == 'y':
-                    if fund.code in ('008888', '010364', '010685', '003095', '012414', '023346'):
+                    if fund.code in ('008888', '010364', '010685', '003095', '012414', '023346', '004253',):
                         if fund.code in ('023346',):  # [债券]博时裕新纯债债券C
                             today_value = FundValue.objects.filter(fund__code=fund.code, deal_at__lte=deal_at).order_by(
                                 'deal_at').last().value
@@ -65,18 +65,21 @@ class Command(BaseCommand):
                         )
 
                 # 查看最新估值: https://finance.sina.com.cn/fund/quotes/008888/bc.shtml
+                guotai_fund_value: FundValue = FundValue.objects.filter(fund__name="[黄金]国泰黄金ETF联接C").order_by(
+                    'deal_at').last()  # noqa
                 today_data = {
-                    # "2026-08-10": {
-                    #     '022653': {'value': FundValue.objects.filter(fund__code='022653', deal_at__lte=deal_at).order_by(
-                    #         'deal_at').last().value * (-0.87 / 100 + 1), },  # 黄金
-                    #     '023346': {'value': FundValue.objects.filter(fund__code='023346', deal_at__lte=deal_at).order_by(
-                    #         'deal_at').last().value, },  # [债券]博时裕新纯债债券C
-                    #     '008888': {'value': 2.0342, },  # 半导体 https://finance.sina.com.cn/fund/quotes/008888/bc.shtml
-                    #     '010364': {'value': 0.9504, },  # 军工 https://finance.sina.com.cn/fund/quotes/010364/bc.shtml
-                    #     '010685': {'value': 3.4468, },  # 医疗 https://finance.sina.com.cn/fund/quotes/010685/bc.shtml
-                    #     '003095': {'value': 2.1501, },  # 医疗A https://finance.sina.com.cn/fund/quotes/003095/bc.shtml
-                    #     '012414': {'value': 0.5746, },  # 白酒 https://finance.sina.com.cn/fund/quotes/012414/bc.shtml
-                    # }
+                    f"{datetime.datetime.now().strftime('%Y-%m-%d')}": {
+                        '022653': {
+                            'value': FundValue.objects.filter(fund__code='022653', deal_at__lte=deal_at).order_by(
+                                'deal_at').last().value * (guotai_fund_value.rate / 100 + 1), },  # 黄金
+                        # '023346': {'value': FundValue.objects.filter(fund__code='023346', deal_at__lte=deal_at).order_by(
+                        #     'deal_at').last().value, },  # [债券]博时裕新纯债债券C
+                        # '008888': {'value': 2.0342, },  # 半导体 https://finance.sina.com.cn/fund/quotes/008888/bc.shtml
+                        # '010364': {'value': 0.9504, },  # 军工 https://finance.sina.com.cn/fund/quotes/010364/bc.shtml
+                        # '010685': {'value': 3.4468, },  # 医疗 https://finance.sina.com.cn/fund/quotes/010685/bc.shtml
+                        # '003095': {'value': 2.1501, },  # 医疗A https://finance.sina.com.cn/fund/quotes/003095/bc.shtml
+                        # '012414': {'value': 0.5746, },  # 白酒 https://finance.sina.com.cn/fund/quotes/012414/bc.shtml
+                    }
                 }
                 if now.strftime('%Y-%m-%d') in today_data:
                     t_data = today_data[now.strftime('%Y-%m-%d')]
@@ -262,7 +265,7 @@ class Command(BaseCommand):
 
         # 等待最新估值元素出现
         zxgz_element = self.page.locator("#zxgz_data")
-        zxgz_element.wait_for(state="visible", timeout=20000)
+        zxgz_element.wait_for(state="visible", timeout=30000)
 
         # 获取最新估值文本
         latest_valuation = zxgz_element.inner_text()
