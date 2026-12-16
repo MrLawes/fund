@@ -49,7 +49,7 @@ class FundAdmin(admin.ModelAdmin):
     def month_min(self, obj):
         min_value, min_deal_at = 999999, ''
         for fund_value in FundValue.objects.filter(  # noqa
-            fund=obj, deal_at__gte=datetime.datetime.now() - datetime.timedelta(days=31)
+                fund=obj, deal_at__gte=datetime.datetime.now() - datetime.timedelta(days=31)
         ):
             if fund_value.value < min_value:
                 min_value = fund_value.value
@@ -301,11 +301,7 @@ class FundExpenseAdmin(admin.ModelAdmin):
                 lose = f'亏损：{lose}%'
             else:
                 lose = f'盈利：{lose}%'
-
-            fund = instance.fund
-            buy_percentage = round((1 - fund.buy_percentage) * 100)
-            sell_percentage = round((fund.sell_percentage - 1) * 100)
-            result.title += f'，跌幅{buy_percentage}%买; 涨幅{sell_percentage}%卖; 投入：{expense} 元；持有份额：{hold:,}；市值：{int(fund_value)}({int(fund_value) - expense}); {lose}'
+            result.title += f'，投入：{expense} 元；持有份额：{hold:,}；市值：{int(fund_value)}({int(fund_value) - expense}); {lose}'
 
         return result
 
